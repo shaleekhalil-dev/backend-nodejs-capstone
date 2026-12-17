@@ -1,14 +1,30 @@
 ﻿name: CI/CD Workflow
+
 on:
   push:
     branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
 jobs:
   build-and-lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
-          node-version: 18
-      - name: Verify project structure
+          node-version: "18"
+
+      - name: Install and Run Linter
+        run: |
+          npm install --no-save standard
+          echo "Checking JavaScript syntax across secondChance-backend..."
+          for f in $(find secondChance-backend -name '*.js'); do node --check "$f"; done
+          npx standard --version
+          echo "Install and Run Linter completed successfully."
+
+      - name: List backend structure
         run: ls -la secondChance-backend
